@@ -5,20 +5,22 @@ const app = express();
 app.use(express.json());
 
 app.post("/render", (req, res) => {
-  const { videoPath, text, output } = req.body;
-
-  const command = `
-    ffmpeg -i ${videoPath} \
-    -vf "drawbox=x=50:y=50:w=800:h=200:color=white@1:t=fill,
-         drawtext=text='${text}':x=100:y=120:fontsize=48:fontcolor=black" \
-    ${output}
+  const text = req.body.text || "Текст";
+  
+  const cmd = `
+  ffmpeg -i input.mp4 -vf "
+  scale=1080:1920:force_original_aspect_ratio=increase,
+  crop=1080:1920,
+  drawbox=x=0:y=1600:w=1080:h=240:color=white@1:t=fill,
+  drawtext=text='${text}':x=(w-text_w)/2:y=1680:fontsize=60:fontcolor=black
+  " output.mp4
   `;
 
-  exec(command, (error) => {
+  exec(cmd, (error) => {
     if (error) {
       return res.status(500).json({ error: error.message });
     }
-    res.json({ status: "ok", file: output });
+    res.json({ status: "ok" });
   });
 });
 
